@@ -1,0 +1,6 @@
+{
+  "name": "Bharat Civic AI",
+  "description": "An AI-powered civic issue reporting platform where citizens upload a photo of a civic problem, and AI automatically identifies, generates, routes, and maps the issue.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
