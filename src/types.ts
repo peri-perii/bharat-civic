@@ -17,7 +17,7 @@ export type IssueStatus = 'Pending' | 'In Progress' | 'Resolved';
 
 export interface Issue {
   id: string;
-  image_url: string; // Will store base64 or api route URL
+  imageUrl: string;
   category: IssueCategory;
   severity: IssueSeverity;
   confidence: number;
@@ -27,9 +27,10 @@ export interface Issue {
   latitude: number;
   longitude: number;
   status: IssueStatus;
-  created_at: string;
+  createdAt: string;
   upvotes: number;
-  hasUpvoted?: boolean; // Client state tracking per browser
+  needsReview?: boolean;
+  hasUpvoted?: boolean; // Client-side state only — not persisted
 }
 
 export interface AnalyzeResponse {
@@ -39,4 +40,7 @@ export interface AnalyzeResponse {
   title: string;
   description: string;
   department: string;
+  needsReview: boolean;
+  imageUrl: string;
+  demoMode?: boolean;
 }

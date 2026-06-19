@@ -1,0 +1,62 @@
+[
+  {
+    "id": "civic_issue_1",
+    "image_url": "https://images.unsplash.com/photo-1515162305285-0293e4767cc2?q=80&w=800&auto=format&fit=crop",
+    "category": "Pothole",
+    "severity": "Critical",
+    "confidence": 96,
+    "title": "Large crater pothole on Outer Ring Road",
+    "description": "TO THE ASSISTANT ENGINER, PUBLIC WORKS DEPARTMENT (PWD), BENGALURU.\n\nSubject: Critical immediate intervention required for deep crater-style pothole on high-speed transit corridor.\n\nDescription: This report highlights a highly dangerous crater pothole located on South-Bound lane of Outer Ring Road, right under the flyover girder. The pothole measures approximately 1.5 meters wide with a vertical drop of 18cm, forcing vehicles (particularly two-wheelers) to make highly unstable lane maneuvers during night transit. There have been three minor slips reported in the past 48 hours. Urgent asphalt laying, milling is needed.",
+    "department": "PWD",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "status": "Pending",
+    "created_at": "2026-06-19T05:54:57.178Z",
+    "upvotes": 42
+  },
+  {
+    "id": "civic_issue_2",
+    "image_url": "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?q=80&w=800&auto=format&fit=crop",
+    "category": "Garbage",
+    "severity": "High",
+    "confidence": 93,
+    "title": "Uncontrolled solid trash dump near high school gate",
+    "description": "TO THE SANITATION COMMISSIONER, MUNICIPAL CORPORATION, DELHI.\n\nSubject: Unsanitary open pile of unsegregated wet and industrial waste causing disease risk.\n\nDescription: A continuous dump of garbage has accumulated directly parallel to the entrance wall of the Government Senior Secondary School. High amounts of decaying organic matter are causing offensive odors and attracting a stray cattle. This poses a massive public health threat to school-going students. Requesting urgent cleanup loader arrival and continuous surveillance.",
+    "department": "Municipal Corporation",
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "status": "In Progress",
+    "created_at": "2026-06-18T05:54:57.179Z",
+    "upvotes": 28
+  },
+  {
+    "id": "civic_issue_3",
+    "image_url": "https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d?q=80&w=800&auto=format&fit=crop",
+    "category": "Broken Streetlight",
+    "severity": "Medium",
+    "confidence": 89,
+    "title": "Entire dark stretch of streetlights on Sector 14 market lane",
+    "description": "TO THE DIVISIONAL ENGINEER (LUMINAIRES), ELECTRICITY DEPARTMENT, MUMBAI.\n\nSubject: Repair request for 5 consecutive non-functional sodium lamp poles.\n\nDescription: The commercial market corridor of Sector 14 has turned into a total dark zone starting from 7 PM daily due to broken LED streetlight heads on poles L14-01 to L14-05. Local female shopkeepers and pedestrians are reporting security concerns, and there has been an increase in mobile snatching attempts. Request immediate light replacements.",
+    "department": "Electricity Department",
+    "latitude": 19.076,
+    "longitude": 72.8777,
+    "status": "Pending",
+    "created_at": "2026-06-17T17:54:57.179Z",
+    "upvotes": 19
+  },
+  {
+    "id": "civic_issue_4",
+    "image_url": "https://images.unsplash.com/photo-1542044896530-05d85be9b11a?q=80&w=800&auto=format&fit=crop",
+    "category": "Water Leakage",
+    "severity": "High",
+    "confidence": 94,
+    "title": "Pressurized underground drinking water pipe burst",
+    "description": "TO THE DIVISIONAL ENGINEER, METROPOLITAN WATER SUPPLY AND SEWERAGE BOARD, CHENNAI.\n\nSubject: Immediate containment required for major clean water pipeline rupture.\n\nDescription: Pressurized drinking water is bubbling heavily through a joint seam on the side walkway of Anna Salai Crossway. Thousands of liters of high-purity water are overflowing into the storm drains, causing muddy silt accumulation. This water waste is occurring while surrounding colonies face dry pipelines. Urgent pressure isolation and replacement of the gasket are needed.",
+    "department": "Water Department",
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "status": "Resolved",
+    "created_at": "2026-06-14T17:54:57.179Z",
+    "upvotes": 56
+  }
+]

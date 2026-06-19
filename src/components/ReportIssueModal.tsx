@@ -20,7 +20,8 @@ export default function ReportIssueModal({ isOpen, onClose, onIssueReported }: R
   // Navigation steps: 'upload' -> 'analyzing' -> 'result' -> 'completed'
   const [step, setStep] = useState<'upload' | 'analyzing' | 'result' | 'completed'>('upload');
   
-  const [image, setImage] = useState<string | null>(null);
+  const [image, setImage] = useState<string | null>(null);       // base64 preview for local display
+  const [imageFile, setImageFile] = useState<File | null>(null); // actual File for multipart upload
   const [isDragActive, setIsDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -91,15 +92,16 @@ export default function ReportIssueModal({ isOpen, onClose, onIssueReported }: R
     );
   };
 
-  // Process files
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      setImageFile(file);
       readFile(file);
     }
   };
 
   const readFile = (file: File) => {
+    setImageFile(file);
     const reader = new FileReader();
     reader.onload = (e) => {
       if (e.target?.result) {
@@ -128,74 +130,80 @@ export default function ReportIssueModal({ isOpen, onClose, onIssueReported }: R
     }
   };
 
-  // Send visual to Backend for Gemini Analysis
+  // Send image to FastAPI backend for Gemini Vision analysis
   const handleAnalyze = async () => {
-    if (!image) return;
+    if (!image || !imageFile) return;
     setStep('analyzing');
     setErrorMessage(null);
 
     try {
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          image,
-          mimeType: "image/jpeg",
-          categoryHint // Send suggestion hint to fallback mock encoder
-        })
+      // Use multipart FormData — avoids base64 overhead and matches FastAPI UploadFile
+      const formData = new FormData();
+      formData.append('file', imageFile);
+      formData.append('latitude', String(latitude));
+      formData.append('longitude', String(longitude));
+      formData.append('categoryHint', categoryHint);
+
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        body: formData,
+        // Do NOT set Content-Type header — browser sets it with boundary automatically
       });
 
       if (!response.ok) {
-        throw new Error("Analysis failed. Server returned status code " + response.status);
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.detail || 'Analysis failed. Server returned status ' + response.status);
       }
 
       const result = await response.json();
       setAnalysisResult(result);
-      setIsSimulated(result.simulated || false);
+      setIsSimulated(result.demoMode || false);
       setStep('result');
     } catch (err: any) {
       console.error(err);
-      setErrorMessage(err.message || "Something went wrong during Gemini image analysis.");
+      setErrorMessage(err.message || 'Something went wrong during Gemini image analysis.');
       setStep('upload');
     }
   };
 
-  // Submit parsed report draft to official storage database
+  // Submit confirmed AI analysis to Firestore via FastAPI
   const handleSubmitReport = async () => {
-    if (!analysisResult || !image) return;
+    if (!analysisResult) return;
 
     try {
-      const response = await fetch("/api/issues", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch('/api/issues', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          image_url: image, // Store the raw uploaded Base64 string for direct render
+          imageUrl: analysisResult.imageUrl,  // URL returned by /api/analyze (Firebase Storage or local)
           category: analysisResult.category,
           severity: analysisResult.severity,
           confidence: analysisResult.confidence,
           title: analysisResult.title,
           description: analysisResult.description,
           department: analysisResult.department,
+          needsReview: analysisResult.needsReview,
           latitude,
-          longitude
-        })
+          longitude,
+        }),
       });
 
       if (!response.ok) {
-        throw new Error("Unable to save your reported complaint draft.");
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.detail || 'Unable to save your reported complaint.');
       }
 
       const savedIssue = await response.json();
       onIssueReported(savedIssue);
       setStep('completed');
     } catch (err: any) {
-      alert("Error submitting: " + err.message);
+      alert('Error submitting: ' + err.message);
     }
   };
 
-  // Reset reporting modal flow back to pristine state
   const resetForm = () => {
     setImage(null);
+    setImageFile(null);
     setAnalysisResult(null);
     setErrorMessage(null);
     setStep('upload');
@@ -457,7 +465,7 @@ export default function ReportIssueModal({ isOpen, onClose, onIssueReported }: R
               {/* Status Alert for Demo validation */}
               {isSimulated && (
                 <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-                  <span className="font-bold">✓ High-Fidelity Simulator Active:</span> Server provided custom preset based on user recommendation hint. Add a real <code className="bg-amber-100 py-0.5 px-1 rounded font-mono">GEMINI_API_KEY</code> globally to use active Vision models.
+                  <span className="font-bold">✓ Demo Mode Active:</span> Gemini API bypassed — loaded from fixture file. Set <code className="bg-amber-100 py-0.5 px-1 rounded font-mono">ENABLE_DEMO_MODE=false</code> and add a real <code className="bg-amber-100 py-0.5 px-1 rounded font-mono">GEMINI_API_KEY</code> in <code className="bg-amber-100 py-0.5 px-1 rounded font-mono">backend/.env</code> to use live Vision API.
                 </div>
               )}
 

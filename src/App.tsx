@@ -30,20 +30,21 @@ export default function App() {
     setIsLoading(true);
     setErrorText(null);
     try {
-      const response = await fetch("/api/issues");
+      const response = await fetch("/api/issues?limit=100");
       if (!response.ok) {
-        throw new Error("Unable to contact municipal SQLite data layer.");
+        throw new Error("Unable to contact the Bharat Civic AI backend.");
       }
       const data = await response.json();
-      // Uniquify default upvote tracking key client-side
-      const enrichedData = data.map((item: any) => ({
+      // FastAPI returns { issues: [...], total, page, limit }
+      const issueList = Array.isArray(data) ? data : (data.issues || []);
+      const enrichedData = issueList.map((item: any) => ({
         ...item,
-        hasUpvoted: false
+        hasUpvoted: false,
       }));
       setIssues(enrichedData);
     } catch (err: any) {
       console.error(err);
-      setErrorText("Database Connection offline. Ensure the backend server is listening.");
+      setErrorText("Backend offline. Ensure FastAPI server is running on port 8000.");
     } finally {
       setIsLoading(false);
     }
@@ -69,54 +70,23 @@ export default function App() {
     }
   };
 
-  // Interactive upvoting frontend-backend integration sync
-  const handleUpvoteIssue = async (id: string) => {
-    const target = issues.find(i => i.id === id);
-    if (!target) return;
-
-    // Toggle upvote key locally for fluid visual feedback and dispatch updates
-    const alreadyUpvoted = target.hasUpvoted;
-    const action = alreadyUpvoted ? "decrement" : "increment";
-
-    try {
-      const response = await fetch(`/api/issues/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ upvoteAction: action })
-      });
-
-      if (!response.ok) {
-        throw new Error("Unable to register community upvote.");
-      }
-
-      const updated = await response.json();
-      setIssues(prev => prev.map(issue => 
-        issue.id === id 
-          ? { ...issue, upvotes: updated.upvotes, hasUpvoted: !alreadyUpvoted } 
-          : issue
-      ));
-    } catch (err: any) {
-      alert("Error upvoting: " + err.message);
-    }
+  // Upvoting is client-side only (optimistic UI) — Firestore schema does not track votes
+  const handleUpvoteIssue = (id: string) => {
+    setIssues(prev => prev.map(issue => {
+      if (issue.id !== id) return issue;
+      const alreadyUpvoted = issue.hasUpvoted ?? false;
+      return {
+        ...issue,
+        upvotes: alreadyUpvoted ? Math.max(0, (issue.upvotes || 0) - 1) : (issue.upvotes || 0) + 1,
+        hasUpvoted: !alreadyUpvoted,
+      };
+    }));
   };
 
-  // Reset database back to default neat demo presets for hackathon validation
+  // Reset = re-fetch latest data from Firestore (no server-side reset endpoint needed with real DB)
   const handleResetDB = async () => {
-    if (!window.confirm("Are you sure you want to reset the database to initial demo presets? Any newly added mock reports will be cleared.")) return;
-    
-    try {
-      const response = await fetch("/api/issues/reset", {
-        method: "POST"
-      });
-      if (!response.ok) {
-        throw new Error("Failed to clear and restore values");
-      }
-      const resData = await response.json();
-      setIssues(resData.data.map((item: any) => ({ ...item, hasUpvoted: false })));
-      alert("Database restored successfully with beautiful Indian city presets!");
-    } catch (err: any) {
-      alert("Reset error: " + err.message);
-    }
+    if (!window.confirm("Refresh the dashboard with the latest data from the database?")) return;
+    await fetchIssues();
   };
 
   // Called when a new issue starts reporting successfully from ReportIssueModal

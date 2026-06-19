@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+serviceAccountKey.json
+
+backend/uploads/
+__pycache__/
+*.pyc

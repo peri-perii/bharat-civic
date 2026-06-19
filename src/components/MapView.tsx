@@ -175,7 +175,7 @@ export default function MapView({ issues, selectedIssueForMap }: MapViewProps) {
             <div className="space-y-4">
               <div className="relative h-40 rounded-xl overflow-hidden bg-slate-100">
                 <img 
-                  src={selectedIssue.image_url} 
+                  src={selectedIssue.imageUrl} 
                   alt={selectedIssue.category} 
                   className="h-full w-full object-cover"
                 />
@@ -204,7 +204,7 @@ export default function MapView({ issues, selectedIssueForMap }: MapViewProps) {
                 <div className="flex flex-wrap gap-2 text-xs text-gray-500 border-y border-[#E5E7EB] py-2">
                   <div className="flex items-center gap-1 bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-md">
                     <Calendar className="h-3.5 w-3.5 text-gray-400" />
-                    <span>{new Date(selectedIssue.created_at).toLocaleDateString()}</span>
+                    <span>{new Date(selectedIssue.createdAt).toLocaleDateString()}</span>
                   </div>
 
                   <div className="flex items-center gap-1 bg-blue-50/50 border border-blue-100/80 px-2.5 py-1 rounded-md text-blue-700">

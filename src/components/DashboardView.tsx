@@ -117,7 +117,7 @@ export default function DashboardView({
     else if (issue.severity === "High") severityColor = [249, 115, 22];
     else if (issue.severity === "Medium") severityColor = [245, 158, 11];
 
-    const dateStr = new Date(issue.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const dateStr = new Date(issue.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
     doc.setFillColor(37, 99, 235);
     doc.rect(15, 15, 180, 2.5, "F");
@@ -174,7 +174,7 @@ export default function DashboardView({
 
     let nextY = 152 + boxHeight + 10;
 
-    if (issue.image_url) {
+    if (issue.imageUrl) {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(9);
       doc.setTextColor(75, 85, 99);
@@ -193,7 +193,7 @@ export default function DashboardView({
       
       doc.setFont("courier", "normal");
       doc.setFontSize(7.5);
-      doc.text(`Asset URL: ${issue.image_url.length > 80 ? issue.image_url.slice(0, 80) + "..." : issue.image_url}`, 22, nextY + 24);
+      doc.text(`Asset URL: ${issue.imageUrl.length > 80 ? issue.imageUrl.slice(0, 80) + "..." : issue.imageUrl}`, 22, nextY + 24);
       
       nextY += 50;
     } else {
@@ -377,7 +377,7 @@ export default function DashboardView({
                 <div>
                   <div className="relative h-44 w-full bg-slate-900 overflow-hidden">
                     <img 
-                      src={issue.image_url} 
+                      src={issue.imageUrl} 
                       alt={issue.category} 
                       className="h-full w-full object-cover opacity-90 hover:scale-[1.02] transition-transform duration-500"
                     />
@@ -428,7 +428,7 @@ export default function DashboardView({
                         <MapPin className="h-3.5 w-3.5 shrink-0 text-blue-500" />
                         <span className="font-mono text-[10px] truncate">Lat: {issue.latitude}, Lng: {issue.longitude}</span>
                         <span className="text-gray-300">•</span>
-                        <span>{new Date(issue.created_at).toLocaleDateString()}</span>
+                        <span>{new Date(issue.createdAt).toLocaleDateString()}</span>
                       </div>
                     </div>
 
